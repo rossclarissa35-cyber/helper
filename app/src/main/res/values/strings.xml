@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Помощник</string>
+    <string name="notification_channel_reminders_name">Напоминания</string>
+    <string name="notification_channel_reminders_desc">Локальные уведомления о напоминаниях и задачах</string>
+</resources>
