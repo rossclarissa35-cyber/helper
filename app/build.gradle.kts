@@ -23,8 +23,23 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            val ksPath = System.getenv("KEYSTORE_PATH")
+            if (!ksPath.isNullOrBlank()) {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (!System.getenv("KEYSTORE_PATH").isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -81,6 +96,9 @@ dependencies {
 
     // Офлайн-распознавание текста (кириллица)
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
+
+    // Локальная LLM (MediaPipe LLM Inference)
+    implementation("com.google.mediapipe:tasks-genai:0.10.24")
 
     // Тесты
     testImplementation("junit:junit:4.13.2")

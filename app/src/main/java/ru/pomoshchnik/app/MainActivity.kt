@@ -67,6 +67,8 @@ class MainActivity : ComponentActivity() {
             val isOcrBusy by viewModel.isOcrBusy.collectAsState()
             val ocrDraftText by viewModel.ocrDraftText.collectAsState()
             val ocrInfoMessage by viewModel.ocrInfoMessage.collectAsState()
+            val llmInstalled by viewModel.llmInstalled.collectAsState()
+            val llmImporting by viewModel.llmImporting.collectAsState()
 
             var currentTab by remember { mutableStateOf(BottomTab.CHAT) }
             var settingsSubScreen by remember { mutableStateOf(SettingsSubScreen.MAIN) }
@@ -127,6 +129,15 @@ class MainActivity : ComponentActivity() {
                         val json = viewModel.buildBackupJson()
                         contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
                     }
+                }
+            }
+
+            // Импорт файла локальной модели
+            val importLlmLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.OpenDocument()
+            ) { uri: Uri? ->
+                if (uri != null) {
+                    contentResolver.openInputStream(uri)?.let { viewModel.importLlmModel(it) }
                 }
             }
 
@@ -315,6 +326,10 @@ class MainActivity : ComponentActivity() {
                                     onExportJson = { exportJsonLauncher.launch("pomoshchnik-backup.json") },
                                     onImportJson = { importJsonLauncher.launch(arrayOf("application/json", "*/*")) },
                                     onDeleteAllData = viewModel::deleteAllData,
+                                    llmInstalled = llmInstalled,
+                                    llmImporting = llmImporting,
+                                    onImportLlm = { importLlmLauncher.launch(arrayOf("*/*")) },
+                                    onDeleteLlm = viewModel::deleteLlmModel,
                                     modifier = modifier
                                 )
 

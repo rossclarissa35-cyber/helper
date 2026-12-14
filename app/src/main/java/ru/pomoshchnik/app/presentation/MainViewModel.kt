@@ -60,17 +60,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         dateTimeParser = dateTimeParser,
         localLlmAnswer = { query, history -> app.localLlmEngine.generate(query, history) },
         webSearchAnswer = { query ->
-            // Безопасная заглушка для веб-поиска с обязательными ссылками на источники
-            val encoded = java.net.URLEncoder.encode(query, "UTF-8")
-            val sources = listOf(
-                SourceLink("Поиск по запросу", "https://duckduckgo.com/?q=$encoded"),
-                SourceLink("Википедия", "https://ru.wikipedia.org/w/index.php?search=$encoded")
-            )
-            Triple(
-                "Сформированы проверенные ссылки по запросу «$query».",
-                "Для приватности приложение не отправляет вашу личную память и заметки во внешние поисковые сервисы. Откройте раздел «Источники», чтобы перейти к результатам.",
-                sources
-            )
+            val r = app.webSearchClient.search(query)
+            Triple(r.shortText, r.detailedText, r.sources)
         },
         searchNotesOffline = { query -> app.noteRepository.searchOnce(query) }
     )
@@ -618,6 +609,36 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // --- Настройки и JSON-бэкап ---
+
+    private val _llmInstalled = MutableStateFlow(app.mediaPipeEngine.isModelInstalled())
+    val llmInstalled: StateFlow<Boolean> = _llmInstalled.asStateFlow()
+
+    private val _llmImporting = MutableStateFlow(false)
+    val llmImporting: StateFlow<Boolean> = _llmImporting.asStateFlow()
+
+    fun importLlmModel(input: java.io.InputStream) {
+        viewModelScope.launch {
+            _llmImporting.value = true
+            val result = app.mediaPipeEngine.importModel(input)
+            _llmImporting.value = false
+            _llmInstalled.value = app.mediaPipeEngine.isModelInstalled()
+            app.auditRepository.log(
+                "Импорт локальной модели",
+                if (result.isSuccess) "Модель установлена" else "Ошибка импорта"
+            )
+            _effects.emit(
+                UiEffect.ShowMessage(
+                    if (result.isSuccess) "Локальная модель установлена" else "Не удалось импортировать модель"
+                )
+            )
+        }
+    }
+
+    fun deleteLlmModel() {
+        app.mediaPipeEngine.deleteModel()
+        _llmInstalled.value = false
+        viewModelScope.launch { _effects.emit(UiEffect.ShowMessage("Локальная модель удалена")) }
+    }
 
     fun setThemeMode(mode: AppThemeMode) {
         app.settingsStorage.update { it.copy(themeMode = mode) }

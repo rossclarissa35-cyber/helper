@@ -50,6 +50,10 @@ fun SettingsScreen(
     onExportJson: () -> Unit,
     onImportJson: () -> Unit,
     onDeleteAllData: () -> Unit,
+    llmInstalled: Boolean,
+    llmImporting: Boolean,
+    onImportLlm: () -> Unit,
+    onDeleteLlm: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showDeleteAllDialog by remember { mutableStateOf(false) }
@@ -123,6 +127,26 @@ fun SettingsScreen(
                 )
             }
             Switch(checked = settings.isInternetEnabled, onCheckedChange = onInternetToggle)
+        }
+
+        HorizontalDivider()
+
+        // Локальная модель
+        Text("Локальная языковая модель", style = MaterialTheme.typography.titleMedium)
+        Text(
+            if (llmInstalled) "Модель установлена. Ответы генерируются на устройстве без интернета."
+            else "Модель не установлена. Используется встроенный упрощённый офлайн-движок. Импортируйте файл модели (.task, например Gemma).",
+            style = MaterialTheme.typography.bodySmall
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = onImportLlm, enabled = !llmImporting, modifier = Modifier.weight(1f)) {
+                Text(if (llmImporting) "Импорт..." else "Импорт модели")
+            }
+            if (llmInstalled) {
+                OutlinedButton(onClick = onDeleteLlm, modifier = Modifier.weight(1f)) {
+                    Text("Удалить модель")
+                }
+            }
         }
 
         HorizontalDivider()

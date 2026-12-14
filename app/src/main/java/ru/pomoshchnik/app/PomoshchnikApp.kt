@@ -18,7 +18,9 @@ import ru.pomoshchnik.app.data.repository.RoomMemoryRepository
 import ru.pomoshchnik.app.data.repository.RoomNoteRepository
 import ru.pomoshchnik.app.data.repository.RoomReminderRepository
 import ru.pomoshchnik.app.data.repository.SettingsStorage
+import ru.pomoshchnik.app.data.web.WebSearchClient
 import ru.pomoshchnik.app.domain.assistant.LocalLlmEngine
+import ru.pomoshchnik.app.domain.assistant.MediaPipeLlmEngine
 import ru.pomoshchnik.app.domain.assistant.RuleBasedLocalLlmEngine
 
 class PomoshchnikApp : Application() {
@@ -40,6 +42,10 @@ class PomoshchnikApp : Application() {
     lateinit var jsonBackupManager: JsonBackupManager
         private set
     lateinit var localLlmEngine: LocalLlmEngine
+        private set
+    lateinit var mediaPipeEngine: MediaPipeLlmEngine
+        private set
+    lateinit var webSearchClient: WebSearchClient
         private set
 
     lateinit var chatRepository: RoomChatRepository
@@ -70,7 +76,9 @@ class PomoshchnikApp : Application() {
         networkMonitor = NetworkMonitor(applicationContext)
         settingsStorage = SettingsStorage(applicationContext)
         jsonBackupManager = JsonBackupManager()
-        localLlmEngine = RuleBasedLocalLlmEngine()
+        mediaPipeEngine = MediaPipeLlmEngine(applicationContext, RuleBasedLocalLlmEngine())
+        localLlmEngine = mediaPipeEngine
+        webSearchClient = WebSearchClient()
 
         chatRepository = RoomChatRepository(database.chatDao())
         reminderRepository = RoomReminderRepository(database.reminderDao())
