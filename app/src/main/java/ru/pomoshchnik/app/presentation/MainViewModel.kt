@@ -164,15 +164,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val sessionId = _currentSessionId.value
                 val historySnapshot = messages.value
+                val isSensitive = SensitiveDataFilter.containsSensitiveData(trimmed)
 
                 app.chatRepository.saveMessage(
                     ChatMessage(
                         sessionId = sessionId,
                         role = MessageRole.USER,
-                        shortText = trimmed
+                        shortText = if (isSensitive) "[Скрыто: чувствительные данные]" else trimmed
                     )
                 )
                 onDraftChange("")
+
+                if (isSensitive) {
+                    app.auditRepository.log("Фильтр безопасности", "Заблокировано сохранение чувствительных данных в чате")
+                }
 
                 // Небольшая пауза позволяет пользователю отменить генерацию
                 delay(150)

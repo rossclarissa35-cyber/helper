@@ -1,6 +1,8 @@
 package ru.pomoshchnik.app.presentation.tasks
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -209,7 +211,10 @@ private fun CreateReminderDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text("Повтор", style = MaterialTheme.typography.labelMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     RepeatRule.entries.forEach { rule ->
                         FilterChip(
                             selected = repeatRule == rule,
